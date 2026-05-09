@@ -19,7 +19,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 no-underline">
             <span className="text-2xl">🌸</span>
-            <span className="text-xl font-semibold text-gradient">小乔的小站</span>
+            <span className="text-xl font-semibold text-gradient">Sissy's home</span>
           </Link>
 
           {/* Desktop nav */}
@@ -89,7 +89,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </main>
 
       <footer className="text-center py-6 text-text-secondary text-sm border-t border-rose-light/30">
-        <p>🌸 小乔的小站 · 记录学习与生活</p>
+        <p>🌸 Sissy's home · 记录学习与生活</p>
       </footer>
     </div>
   )

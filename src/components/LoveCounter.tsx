@@ -1,71 +1,72 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 interface Props {
   startDate: string
-  myName: string
-  partnerName: string
+  onDateChange: (date: string) => void
 }
 
-export default function LoveCounter({ startDate, myName, partnerName }: Props) {
-  const [elapsed, setElapsed] = useState({ years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0, totalDays: 0 })
+export default function LoveCounter({ startDate, onDateChange }: Props) {
+  const [elapsed, setElapsed] = useState({ totalDays: 0, years: 0, months: 0, days: 0 })
+  const [editing, setEditing] = useState(false)
+  const [inputDate, setInputDate] = useState(startDate)
 
-  useEffect(() => {
+  const calcElapsed = useCallback(() => {
     const start = new Date(startDate).getTime()
-
-    const tick = () => {
-      const now = Date.now()
-      const diff = now - start
-
-      const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24))
-
-      let years = Math.floor(totalDays / 365)
-      let remain = totalDays - years * 365
-      const months = Math.floor(remain / 30)
-      remain = remain - months * 30
-      const days = remain
-
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000)
-
-      setElapsed({ years, months, days, hours, minutes, seconds, totalDays })
-    }
-
-    tick()
-    const id = setInterval(tick, 1000)
-    return () => clearInterval(id)
+    const now = Date.now()
+    const diff = now - start
+    const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24))
+    const years = Math.floor(totalDays / 365)
+    const remain = totalDays - years * 365
+    const months = Math.floor(remain / 30)
+    const days = remain - months * 30
+    setElapsed({ totalDays, years, months, days })
   }, [startDate])
 
+  useEffect(() => {
+    calcElapsed()
+    const id = setInterval(calcElapsed, 60000)
+    return () => clearInterval(id)
+  }, [calcElapsed])
+
+  const handleSave = () => {
+    onDateChange(inputDate)
+    setEditing(false)
+  }
+
   return (
-    <div className="text-center py-10">
-      <div className="inline-block glass rounded-3xl px-8 md:px-12 py-8">
-        <p className="text-rose-dark text-lg mb-2">
-          {myName} ♥ {partnerName}
-        </p>
-        <p className="text-5xl md:text-7xl font-bold text-gradient mb-4">
-          {elapsed.totalDays}
-        </p>
-        <p className="text-text-secondary mb-4">天</p>
-        <div className="flex justify-center gap-6 md:gap-10 text-text-secondary">
-          <div>
-            <span className="text-2xl font-bold text-rose-dark">{elapsed.years}</span>
-            <span className="text-sm ml-1">年</span>
-          </div>
-          <div>
-            <span className="text-2xl font-bold text-rose-dark">{elapsed.months}</span>
-            <span className="text-sm ml-1">月</span>
-          </div>
-          <div>
-            <span className="text-2xl font-bold text-rose-dark">{elapsed.days}</span>
-            <span className="text-sm ml-1">日</span>
-          </div>
+    <div className="flex justify-center py-4">
+      {editing ? (
+        <div className="glass rounded-2xl px-6 py-4 flex items-center gap-3 animate-in">
+          <span className="text-text-secondary text-sm whitespace-nowrap">开始日期</span>
+          <input
+            type="date"
+            value={inputDate}
+            onChange={(e) => setInputDate(e.target.value)}
+            className="px-3 py-1.5 rounded-xl border border-rose-light bg-white text-sm text-text-primary outline-none focus:ring-2 focus:ring-rose-primary"
+          />
+          <button onClick={handleSave} className="px-4 py-1.5 rounded-xl bg-rose-dark text-white text-sm hover:bg-rose-primary transition-colors">
+            确定
+          </button>
+          <button onClick={() => { setInputDate(startDate); setEditing(false) }} className="text-text-secondary text-sm hover:text-rose-dark">
+            取消
+          </button>
         </div>
-        <div className="flex justify-center gap-4 mt-3 text-xs text-text-secondary">
-          <span>{String(elapsed.hours).padStart(2, '0')} 时</span>
-          <span>{String(elapsed.minutes).padStart(2, '0')} 分</span>
-          <span>{String(elapsed.seconds).padStart(2, '0')} 秒</span>
+      ) : (
+        <div
+          className="glass rounded-2xl px-6 py-4 flex items-center gap-3 cursor-pointer card-hover select-none"
+          onClick={() => setEditing(true)}
+          title="点击修改开始日期"
+        >
+          <span className="text-lg md:text-xl font-medium text-text-primary">
+            小茭和小猪已经相爱{' '}
+            <span className="text-2xl md:text-3xl font-bold text-gradient">{elapsed.totalDays}</span>
+            {' '}天
+          </span>
+          <span className="text-text-secondary text-sm">
+            ({elapsed.years}年{elapsed.months}月{elapsed.days}天)
+          </span>
         </div>
-      </div>
+      )}
     </div>
   )
 }

@@ -36,7 +36,7 @@ export default function Home() {
         className="text-center mb-16"
       >
         <h1 className="text-4xl md:text-5xl font-bold mb-4">
-          <span className="text-gradient">小乔的小站</span>
+          <span className="text-gradient">Sissy's home</span>
         </h1>
         <p className="text-text-secondary text-lg">记录考研日常 · 珍藏恋爱时光 · 展示我们的成果</p>
       </motion.div>

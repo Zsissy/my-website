@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { useData } from '../hooks/useData'
@@ -6,9 +7,9 @@ import HeartPhotoWall from '../components/HeartPhotoWall'
 
 interface LoveConfig {
   startDate: string
-  myName: string
-  partnerName: string
 }
+
+const STORAGE_KEY = 'love-start-date'
 
 const subPages = [
   { path: '/love/notes', icon: '💌', label: '恋爱心语', desc: '每句心语都是爱你的印记' },
@@ -19,20 +20,29 @@ const subPages = [
 export default function Love() {
   const config = useData<LoveConfig>('/my-website/data/love/config.json')
 
+  const [startDate, setStartDate] = useState(() => {
+    return localStorage.getItem(STORAGE_KEY) || config.data?.startDate || '2024-06-01'
+  })
+
+  useEffect(() => {
+    if (config.data && !localStorage.getItem(STORAGE_KEY)) {
+      setStartDate(config.data.startDate)
+    }
+  }, [config.data])
+
+  const handleDateChange = (date: string) => {
+    setStartDate(date)
+    localStorage.setItem(STORAGE_KEY, date)
+  }
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-6 text-center">
         <span className="text-gradient">💕 恋爱记录</span>
       </h1>
 
-      {/* Love counter */}
-      {config.data && (
-        <LoveCounter
-          startDate={config.data.startDate}
-          myName={config.data.myName}
-          partnerName={config.data.partnerName}
-        />
-      )}
+      {/* Love counter - compact horizontal */}
+      <LoveCounter startDate={startDate} onDateChange={handleDateChange} />
 
       {/* Heart photo wall */}
       <motion.div
@@ -40,7 +50,7 @@ export default function Love() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
       >
-        <h2 className="text-xl font-semibold text-center mb-4 mt-8">
+        <h2 className="text-xl font-semibold text-center mb-2 mt-6">
           📸 我们的心形照片墙
         </h2>
         <HeartPhotoWall />
