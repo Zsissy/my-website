@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { motion } from 'framer-motion'
 
 const STORAGE_KEY = 'heart-photos'
+const MAX_SIZE = 300
+const JPEG_QUALITY = 0.7
 
 interface Photo {
   id: number
@@ -9,7 +11,6 @@ interface Photo {
   alt: string
 }
 
-// Refined 9x9 heart pattern - much smoother shape
 const HEART = [
   [0, 0, 1, 1, 0, 1, 1, 0, 0],
   [0, 1, 1, 1, 1, 1, 1, 1, 0],
@@ -22,6 +23,30 @@ const HEART = [
   [0, 0, 0, 0, 1, 0, 0, 0, 0],
 ]
 
+function resizeImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const img = new Image()
+      img.onload = () => {
+        const scale = Math.min(MAX_SIZE / img.width, MAX_SIZE / img.height, 1)
+        const w = Math.round(img.width * scale)
+        const h = Math.round(img.height * scale)
+        const canvas = document.createElement('canvas')
+        canvas.width = w
+        canvas.height = h
+        const ctx = canvas.getContext('2d')!
+        ctx.drawImage(img, 0, 0, w, h)
+        resolve(canvas.toDataURL('image/jpeg', JPEG_QUALITY))
+      }
+      img.onerror = reject
+      img.src = reader.result as string
+    }
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+}
+
 export default function HeartPhotoWall() {
   const [photos, setPhotos] = useState<Photo[]>(() => {
     try {
@@ -32,24 +57,55 @@ export default function HeartPhotoWall() {
     }
   })
   const [lightbox, setLightbox] = useState<Photo | null>(null)
-  const [adding, setAdding] = useState(false)
-  const [newUrl, setNewUrl] = useState('')
-  const [newAlt, setNewAlt] = useState('')
+  const [dragOver, setDragOver] = useState(false)
+  const [processing, setProcessing] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(photos))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(photos))
+    } catch {
+      // localStorage full — silently ignore
+    }
   }, [photos])
 
-  const addPhoto = () => {
-    if (!newUrl.trim()) return
-    setPhotos((prev) => [
-      ...prev,
-      { id: Date.now(), src: newUrl.trim(), alt: newAlt.trim() || `照片 ${prev.length + 1}` },
-    ])
-    setNewUrl('')
-    setNewAlt('')
-    setAdding(false)
-  }
+  const processFiles = useCallback(async (files: FileList) => {
+    setProcessing(true)
+    const imageFiles = Array.from(files).filter((f) => f.type.startsWith('image/'))
+    for (const file of imageFiles) {
+      try {
+        const src = await resizeImage(file)
+        setPhotos((prev) => [
+          ...prev,
+          { id: Date.now() + Math.random(), src, alt: file.name },
+        ])
+      } catch {
+        // skip broken files
+      }
+    }
+    setProcessing(false)
+  }, [])
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault()
+      setDragOver(false)
+      if (e.dataTransfer.files.length > 0) {
+        processFiles(e.dataTransfer.files)
+      }
+    },
+    [processFiles]
+  )
+
+  const handleFileSelect = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (e.target.files?.length) {
+        processFiles(e.target.files)
+        e.target.value = ''
+      }
+    },
+    [processFiles]
+  )
 
   const removePhoto = (id: number, e: React.MouseEvent) => {
     e.stopPropagation()
@@ -58,7 +114,6 @@ export default function HeartPhotoWall() {
 
   const cellsNeeded = HEART.flat().filter(Boolean).length
 
-  // Pad or slice photos to fit heart cells
   const filledPhotos: (Photo | null)[] = Array.from({ length: cellsNeeded }, (_, i) =>
     i < photos.length ? photos[i] : null
   )
@@ -77,55 +132,47 @@ export default function HeartPhotoWall() {
 
   return (
     <div className="py-4">
-      {/* Add photo button */}
-      <div className="flex justify-center mb-4 gap-2">
-        {!adding ? (
-          <button
-            onClick={() => setAdding(true)}
-            className="px-4 py-2 rounded-xl glass text-rose-dark text-sm font-medium hover:bg-rose-light/60 transition-colors"
-          >
-            + 添加照片
-          </button>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="glass rounded-2xl p-4 flex flex-wrap items-center gap-3"
-          >
-            <input
-              type="text"
-              placeholder="图片链接"
-              value={newUrl}
-              onChange={(e) => setNewUrl(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-rose-light bg-white text-sm text-text-primary outline-none focus:ring-2 focus:ring-rose-primary w-48"
-            />
-            <input
-              type="text"
-              placeholder="描述（可选）"
-              value={newAlt}
-              onChange={(e) => setNewAlt(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-rose-light bg-white text-sm text-text-primary outline-none focus:ring-2 focus:ring-rose-primary w-32"
-            />
-            <button onClick={addPhoto} className="px-4 py-1.5 rounded-xl bg-rose-dark text-white text-sm">
-              确认
-            </button>
-            <button onClick={() => setAdding(false)} className="text-text-secondary text-sm hover:text-rose-dark">
-              取消
-            </button>
-          </motion.div>
-        )}
+      {/* Actions */}
+      <div className="flex justify-center items-center gap-3 mb-4">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={handleFileSelect}
+        />
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-dark text-white text-sm font-medium hover:bg-rose-primary transition-colors shadow-md"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          上传照片
+        </button>
         {photos.length > 0 && (
-          <span className="text-text-secondary text-xs self-center">
-            {photos.length} 张照片，点击照片管理
+          <span className="text-text-secondary text-xs">
+            {photos.length} 张照片 · 支持拖拽上传
           </span>
+        )}
+        {processing && (
+          <span className="text-rose-dark text-xs animate-pulse">处理中...</span>
         )}
       </div>
 
-      {/* Heart grid */}
+      {/* Heart grid with drop zone */}
       <div className="flex justify-center">
         <div
-          className="inline-grid gap-1"
+          className={`inline-grid gap-1 p-4 rounded-3xl transition-all duration-300 ${
+            dragOver
+              ? 'bg-rose-light/40 border-2 border-dashed border-rose-dark scale-105'
+              : 'border-2 border-dashed border-transparent'
+          }`}
           style={{ gridTemplateColumns: `repeat(${HEART[0].length}, 1fr)` }}
+          onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={handleDrop}
         >
           {grid.map((row, ri) =>
             row.map((photo, ci) => (
@@ -159,10 +206,22 @@ export default function HeartPhotoWall() {
               </div>
             ))
           )}
+
+          {/* Drag overlay hint */}
+          {dragOver && (
+            <div
+              className="absolute inset-0 flex items-center justify-center pointer-events-none"
+              style={{ gridColumn: `1 / -1`, gridRow: `1 / -1` }}
+            >
+              <span className="text-rose-dark text-lg font-medium bg-white/80 px-4 py-2 rounded-xl">
+                松开以上传照片
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Lightbox with delete */}
+      {/* Lightbox */}
       {lightbox && (
         <div
           className="fixed inset-0 z-50 bg-black/80 flex flex-col items-center justify-center p-4"
@@ -175,9 +234,6 @@ export default function HeartPhotoWall() {
             alt={lightbox.alt}
             className="max-w-full max-h-[80vh] rounded-2xl object-contain"
             onClick={(e) => e.stopPropagation()}
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect fill="%23fde8ef" width="200" height="200"/><text x="100" y="110" text-anchor="middle" font-size="60">🖼️</text></svg>'
-            }}
           />
           <div className="flex gap-4 mt-4">
             <button
