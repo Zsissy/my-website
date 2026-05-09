@@ -1,0 +1,33 @@
+[
+  {
+    "id": 1,
+    "subject": "政治",
+    "year": 2025,
+    "type": "选择题",
+    "topic": "马原-唯物史观",
+    "question": "社会存在与社会意识的关系是？",
+    "options": ["A. 社会意识决定社会存在", "B. 社会存在决定社会意识", "C. 相互独立", "D. 没有关系"],
+    "answer": "B",
+    "analysis": "社会存在决定社会意识是唯物史观的基本原理。"
+  },
+  {
+    "id": 2,
+    "subject": "英语",
+    "year": 2025,
+    "type": "翻译",
+    "topic": "英译中",
+    "question": "The integration of technology into education has transformed the way students learn and teachers teach.",
+    "answer": "技术与教育的融合改变了学生学习和教师教学的方式。",
+    "analysis": "注意 integration 译为'融合'而非'整合'，transform 译为'改变'。"
+  },
+  {
+    "id": 3,
+    "subject": "数学",
+    "year": 2024,
+    "type": "计算题",
+    "topic": "概率论-条件概率",
+    "question": "已知 P(A)=0.3, P(B)=0.4, P(A|B)=0.5，求 P(AB)",
+    "answer": "P(AB) = P(A|B)×P(B) = 0.5×0.4 = 0.2",
+    "analysis": "直接套用条件概率公式即可，注意不要混淆 P(A|B) 和 P(B|A)。"
+  }
+]

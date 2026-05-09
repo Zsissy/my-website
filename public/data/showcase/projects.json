@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "name": "Dump Diary",
+    "type": "app",
+    "owner": "me",
+    "description": "碎碎念日记 App，支持心情记录、标签分类、数据导出",
+    "tech": ["SwiftUI", "Core Data"],
+    "image": "",
+    "links": { "github": "https://github.com/Zsissy/DumpDiary" }
+  },
+  {
+    "id": 2,
+    "name": "Flow Music",
+    "type": "app",
+    "owner": "me",
+    "description": "沉浸式音乐播放器，支持白噪音混音、睡眠定时",
+    "tech": ["React Native", "Expo"],
+    "image": "",
+    "links": { "github": "https://github.com/Zsissy/flow-music" }
+  },
+  {
+    "id": 3,
+    "name": "UsefulTool",
+    "type": "app",
+    "owner": "partner",
+    "description": "实用工具箱，集成二维码扫描、单位换算、便签等功能",
+    "tech": ["Flutter", "Dart"],
+    "image": "",
+    "links": { "github": "https://github.com/Zsissy/UsefulTool-Develop" }
+  },
+  {
+    "id": 4,
+    "name": "WeChatMsg",
+    "type": "project",
+    "owner": "partner",
+    "description": "微信聊天记录管理与分析工具",
+    "tech": ["Python", "Flask", "SQLite"],
+    "image": "",
+    "links": { "github": "https://github.com/Zsissy/WeChatMsg" }
+  }
+]

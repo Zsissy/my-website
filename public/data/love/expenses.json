@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "date": "2026-05-03",
+    "category": "约会",
+    "amount": 258,
+    "description": "周末约会晚餐 - 日料"
+  },
+  {
+    "id": 2,
+    "date": "2026-04-25",
+    "category": "礼物",
+    "amount": 128,
+    "description": "送他的小惊喜 - 键盘"
+  },
+  {
+    "id": 3,
+    "date": "2026-04-18",
+    "category": "日常",
+    "amount": 36,
+    "description": "一起逛超市买零食"
+  },
+  {
+    "id": 4,
+    "date": "2026-04-10",
+    "category": "约会",
+    "amount": 158,
+    "description": "看电影 + 爆米花"
+  },
+  {
+    "id": 5,
+    "date": "2026-05-08",
+    "category": "礼物",
+    "amount": 299,
+    "description": "520 提前准备的礼物"
+  }
+]

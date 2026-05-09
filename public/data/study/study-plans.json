@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "date": "2026-05-10",
+    "subject": "政治",
+    "task": "完成马原第三章习题",
+    "completed": true
+  },
+  {
+    "id": 2,
+    "date": "2026-05-11",
+    "subject": "英语",
+    "task": "2018年真题阅读理解精练 2篇",
+    "completed": false
+  },
+  {
+    "id": 3,
+    "date": "2026-05-12",
+    "subject": "数学",
+    "task": "线性代数大题专项练习 5道",
+    "completed": false
+  },
+  {
+    "id": 4,
+    "date": "2026-05-13",
+    "subject": "专业课",
+    "task": "复习第八章 + 做课后练习",
+    "completed": false
+  },
+  {
+    "id": 5,
+    "date": "2026-05-14",
+    "subject": "政治",
+    "task": "时政热点整理 + 毛中特刷题",
+    "completed": false
+  }
+]

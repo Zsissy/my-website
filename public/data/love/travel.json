@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "name": "西湖",
+    "status": "done",
+    "date": "2025-10-02",
+    "notes": "断桥残雪、苏堤春晓，好浪漫的一天"
+  },
+  {
+    "id": 2,
+    "name": "乌镇",
+    "status": "done",
+    "date": "2025-05-01",
+    "notes": "江南水乡，手牵手走过石桥"
+  },
+  {
+    "id": 3,
+    "name": "大理",
+    "status": "planning",
+    "date": "",
+    "notes": "想去洱海边骑单车，看苍山雪"
+  },
+  {
+    "id": 4,
+    "name": "鼓浪屿",
+    "status": "planning",
+    "date": "",
+    "notes": "听说那里有很多文艺小店，想和你一起去"
+  },
+  {
+    "id": 5,
+    "name": "北海道",
+    "status": "wish",
+    "date": "",
+    "notes": "冬天去看雪，泡温泉"
+  }
+]
